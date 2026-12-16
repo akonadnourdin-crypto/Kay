@@ -4,646 +4,520 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PLAY & ASK</title>
+<title>PLAY & ASK 🎮</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#0c1020;color:#fff;
- font-family:Arial,sans-serif;min-height:100vh
-}
-header{
- text-align:center;padding:27px 12px;
- background:linear-gradient(130deg,#7028a9,#183b82);
- border-bottom:1px solid #7773
-}
-header h1{font-size:32px;margin:5px}
-header p{color:#ddd;margin:8px}
-.container{max-width:780px;margin:auto;padding:14px}
-.card{
- background:#191f36;border:1px solid #303c61;
- border-radius:18px;padding:18px;margin:13px 0;
- box-shadow:0 8px 25px #0003
-}
-h2{text-align:center}
-input,textarea{
- width:100%;padding:14px;margin:7px 0;
- background:#0e1428;color:white;
- border:1px solid #455174;border-radius:11px;
- font-size:16px;outline:none
-}
-textarea{resize:vertical}
-button{
- background:#7549e9;color:white;border:0;
- padding:13px 17px;border-radius:11px;
- margin:4px;cursor:pointer;font-size:15px
-}
-button:disabled{opacity:.4;cursor:not-allowed}
-button.green{background:#159c75}
-button.red{background:#c34861}
-button.gray{background:#39415f}
-button:active{transform:scale(.97)}
-.hidden{display:none!important}
-.games{
- display:grid;grid-template-columns:repeat(2,1fr);gap:11px
-}
-.game{
- background:#252e4b;padding:19px 7px;
- border:1px solid #465477;border-radius:14px;
- text-align:center;font-size:17px;cursor:pointer;
- transition:.2s
-}
-.game:hover{background:#414d78;transform:translateY(-3px)}
-.players{
- display:flex;justify-content:space-around;
- gap:8px;background:#252d49;
- border-radius:13px;padding:14px;text-align:center
-}
-.info{text-align:center;color:#c7bcff;padding:10px}
-.big{text-align:center;font-size:40px;margin:20px}
-.board{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:8px;max-width:320px;margin:18px auto
-}
-.cell{
- aspect-ratio:1;background:#293451;border-radius:12px;
- display:grid;place-items:center;font-size:43px;
- cursor:pointer
-}
-.cell:active{background:#495b88}
-.c4{
- display:grid;grid-template-columns:repeat(7,1fr);
- gap:5px;background:#273c9d;padding:8px;
- border-radius:13px;max-width:410px;margin:15px auto
-}
-.c4 div{
- aspect-ratio:1;background:#121b39;border-radius:50%;
- cursor:pointer
-}
-.question{
- background:#282449;border:1px solid #6250a2;
- border-radius:15px;padding:17px;text-align:center
-}
-.chatbox{
- height:230px;overflow-y:auto;background:#10172a;
- border-radius:12px;padding:10px;margin:10px 0
-}
-.chatmsg{
- background:#303d60;border-radius:12px;
- padding:9px 12px;margin:7px 0;
- max-width:85%;overflow-wrap:anywhere
-}
-.chatmsg.mine{background:#6240a9;margin-right:auto}
-.chatname{font-size:11px;color:#d1c3ff}
-.badge{
- background:#263a61;padding:8px 13px;
- border-radius:30px;display:inline-block;margin:4px
-}
-footer{text-align:center;color:#7d88a7;padding:25px}
-hr{border-color:#303a5a}
-@media(max-width:400px){
- header h1{font-size:26px}
- .card{padding:13px}
- .game{font-size:15px}
-}
+body{margin:0;background:#10101c;color:white;font-family:Arial,sans-serif;padding:16px}
+.container{max-width:650px;margin:auto}
+h1{text-align:center;color:#a78bfa}
+.card{background:#1c1c30;border:1px solid #343450;border-radius:16px;padding:16px;margin:14px 0}
+input,select,button{width:100%;padding:13px;margin:6px 0;border:0;border-radius:10px;font-size:16px}
+input,select{background:#292941;color:white;border:1px solid #484866}
+button{background:#7655db;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4}
+.secondary{background:#34344d}
+.small{font-size:13px;color:#b8b8d0}
+#status{color:#ffd166;text-align:center}
+#roomCode{font-size:27px;color:#65e6a5;text-align:center;letter-spacing:4px}
+#gameArea button{width:auto;min-width:65px}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.cell{height:85px;font-size:32px;background:#30304a}
+#connectBoard{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dot{height:39px;border-radius:50%;background:#34344d;padding:0;margin:0}
+.dot.red{background:#ff5268}
+.dot.yellow{background:#ffd34d}
+#chat{height:190px;overflow:auto;background:#121222;padding:10px;border-radius:10px}
+.msg{padding:7px;margin:5px 0;background:#292941;border-radius:8px}
+.hidden{display:none}
 </style>
 </head>
 <body>
-
-<header>
- <h1>🎮 PLAY & ASK</h1>
- <p>العب مع صديقك واربح حق السؤال!</p>
- <span class="badge">ONLINE MULTIPLAYER</span>
-</header>
-
 <div class="container">
+<h1>🎮 PLAY & ASK</h1>
+<p class="small" style="text-align:center">العب وتحدث مع صديقك أينما كان</p>
 
-<section id="login" class="card">
- <h2>👋 أهلاً بك</h2>
- <input id="name" maxlength="20" placeholder="اسم اللاعب">
- <button class="green" style="width:100%" onclick="createRoom()">
- إنشاء غرفة جديدة
- </button>
- <hr>
- <input id="roomCode" maxlength="6" placeholder="رمز الغرفة">
- <button style="width:100%" onclick="joinRoom()">دخول إلى غرفة</button>
- <p id="loginMsg" class="info"></p>
-</section>
-
-<section id="lobby" class="hidden">
- <div class="card">
-  <h2>🏠 غرفتك الخاصة</h2>
-  <div class="big" id="codeDisplay"></div>
-  <button onclick="copyCode()">📋 نسخ رمز الغرفة</button>
-  <div id="players" class="players"></div>
-  <p id="roomStatus" class="info"></p>
- </div>
-
- <div class="card">
-  <h2>🎯 اختر اللعبة</h2>
-  <div class="games">
-   <div class="game" onclick="startGame('xo')">❌⭕<br>X O</div>
-   <div class="game" onclick="startGame('rps')">✊<br>حجرة ورقة مقص</div>
-   <div class="game" onclick="startGame('c4')">🔴<br>Connect 4</div>
-   <div class="game" onclick="startGame('number')">🔢<br>تخمين الرقم</div>
-   <div class="game" onclick="startGame('word')">🔤<br>تخمين الكلمة</div>
-  </div>
- </div>
-
- <div class="card">
-  <h2>💬 دردشة اللاعبين</h2>
-  <div id="chatbox" class="chatbox"></div>
-  <input id="chatInput" maxlength="500" placeholder="اكتب رسالة لصديقك...">
-  <button class="green" onclick="sendChat()">إرسال الرسالة</button>
- </div>
-</section>
-
-<section id="gameArea" class="hidden">
- <div class="card">
-  <button class="gray" onclick="backLobby()">← العودة</button>
-  <h2 id="gameTitle"></h2>
-  <div id="gamePlayers" class="players"></div>
-  <p id="turnInfo" class="info"></p>
-  <div id="board"></div>
-  <p id="gameMessage" class="info"></p>
- </div>
-</section>
-
-<section id="questionArea" class="hidden">
- <div class="card">
-  <h2>🏆 أنت الفائز!</h2>
-  <div class="question">
-   <p id="winnerText"></p>
-   <h3>اكتب سؤالاً لصديقك</h3>
-   <textarea id="questionInput" rows="3"
-   maxlength="500" placeholder="اكتب سؤالك هنا..."></textarea>
-   <button class="green" onclick="sendQuestion()">إرسال السؤال 🚀</button>
-  </div>
- </div>
-</section>
-
-<section id="answerArea" class="hidden">
- <div class="card">
-  <h2>❓ سؤال من صديقك</h2>
-  <div class="question">
-   <h2 id="questionText"></h2>
-   <textarea id="answerInput" rows="3"
-   maxlength="500" placeholder="اكتب إجابتك هنا..."></textarea>
-   <button class="green" onclick="sendAnswer()">إرسال الإجابة</button>
-  </div>
- </div>
-</section>
-
-<section id="resultArea" class="hidden">
- <div class="card" style="text-align:center">
-  <h2 id="resultTitle">🎉 انتهت الجولة!</h2>
-  <p id="answerText"></p>
-  <h2>⭐ النقاط</h2>
-  <div id="score"></div>
-  <button onclick="newRound()">🎮 جولة جديدة</button>
- </div>
-</section>
-
+<div class="card" id="login">
+<h3>🌐 الدخول إلى اللعبة</h3>
+<input id="myName" maxlength="20" placeholder="اكتب اسمك">
+<button onclick="createRoom()">➕ إنشاء غرفة</button>
+<hr>
+<input id="joinCode" maxlength="8" placeholder="أدخل رمز الغرفة">
+<button class="secondary" onclick="joinRoom()">🚪 الانضمام إلى غرفة</button>
+<p id="status">جاري تجهيز الاتصال...</p>
 </div>
-<footer>PLAY & ASK © 2026</footer>
+
+<div id="room" class="hidden">
+<div class="card">
+<h3>🏠 غرفتك</h3>
+<div id="roomCode"></div>
+<p id="players" class="small"></p>
+<button class="secondary" onclick="copyCode()">نسخ رمز الغرفة</button>
+</div>
+
+<div class="card">
+<h3>🎯 اختر اللعبة</h3>
+<select id="gameSelect" onchange="changeGame()">
+<option value="xo">❌⭕ لعبة XO</option>
+<option value="rps">✊ حجرة ورقة مقص</option>
+<option value="connect">🔴 Connect 4</option>
+<option value="number">🔢 تخمين الرقم</option>
+<option value="word">🔤 تخمين الكلمة</option>
+</select>
+<div id="gameArea"></div>
+</div>
+
+<div class="card">
+<h3>❓ سؤال الفائز</h3>
+<div id="questionArea"></div>
+</div>
+
+<div class="card">
+<h3>💬 الدردشة المباشرة</h3>
+<div id="chat"></div>
+<input id="chatInput" maxlength="300" placeholder="اكتب رسالة...">
+<button onclick="sendMessage()">إرسال الرسالة</button>
+</div>
+
+<div class="card">
+<h3>🏆 النقاط</h3>
+<div id="scores"></div>
+<button class="secondary" onclick="leaveRoom()">الخروج من الغرفة</button>
+</div>
+</div>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
 <script>
-// =====================================
-// ضع بيانات Firebase الخاصة بك هنا
-// =====================================
-
-const firebaseConfig={
- apiKey:"YOUR_API_KEY",
- authDomain:"YOUR_PROJECT.firebaseapp.com",
- databaseURL:"YOUR_DATABASE_URL",
- projectId:"YOUR_PROJECT_ID",
- storageBucket:"YOUR_PROJECT.appspot.com",
- messagingSenderId:"YOUR_SENDER_ID",
- appId:"YOUR_APP_ID"
+// ضع معلومات مشروع Firebase الحقيقية هنا
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "YOUR_DATABASE_URL",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
 };
 
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth();
-const db=firebase.database();
+let auth, db, uid, roomId, myName, mySlot;
+let roomRef, roomData, stopRoomListener, stopChatListener;
 
-let uid=null,room=null,playerIndex=null,roomData=null;
-let roomListener=null,chatListener=null;
+const $ = id => document.getElementById(id);
 
-const $=id=>document.getElementById(id);
-const titles={
- xo:"❌⭕ لعبة X O",
- rps:"✊ حجرة ورقة مقص",
- c4:"🔴 Connect 4",
- number:"🔢 تخمين الرقم",
- word:"🔤 تخمين الكلمة"
-};
-const words=["قمر","وردة","مدرسة","حاسوب","كتاب","تفاحة","بحر","نجمة"];
-
-function show(id){
- ["login","lobby","gameArea","questionArea","answerArea","resultArea"]
- .forEach(x=>$(x).classList.add("hidden"));
- $(id).classList.remove("hidden");
+function setStatus(message){
+  $("status").textContent = message;
 }
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"
- }[c]));
-}
-function other(i){return 1-i}
-function setMsg(t){$("loginMsg").textContent=t}
 
-async function ensureLogin(){
- if(!auth.currentUser) await auth.signInAnonymously();
- uid=auth.currentUser.uid;
+function readyFirebase(){
+  if(firebase.apps.length === 0) firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.database();
+  return auth.signInAnonymously();
+}
+
+function checkConfig(){
+  return !firebaseConfig.apiKey.startsWith("YOUR_") &&
+         !firebaseConfig.projectId.startsWith("YOUR_") &&
+         firebaseConfig.databaseURL.startsWith("https://");
+}
+
+async function getUser(){
+  if(!checkConfig()) throw new Error("أدخل بيانات Firebase الحقيقية أولاً.");
+  if(!auth) await readyFirebase();
+  if(!auth.currentUser) await auth.signInAnonymously();
+  uid = auth.currentUser.uid;
+}
+
+function makeCode(){
+  return Math.random().toString(36).substring(2,7).toUpperCase();
 }
 
 async function createRoom(){
- try{
-  const name=$("name").value.trim();
-  if(!name)return alert("اكتب اسمك أولاً");
-  await ensureLogin();
-  room=Math.random().toString(36).slice(2,8).toUpperCase();
+  try{
+    setStatus("جاري إنشاء الغرفة...");
+    await getUser();
+    myName = $("myName").value.trim() || "اللاعب الأول";
 
-  const data={
-   players:[{id:uid,name:name},null],
-   scores:[0,0],
-   game:null,
-   created:Date.now()
-  };
-  await db.ref("rooms/"+room).set(data);
-  playerIndex=0;
-  listenRoom();
- }catch(e){setMsg("خطأ: "+e.message)}
+    let code, ref, exists;
+    do{
+      code = makeCode();
+      ref = db.ref("rooms/" + code);
+      const snap = await ref.once("value");
+      exists = snap.exists();
+    }while(exists);
+
+    const initial = {
+      createdAt: firebase.database.ServerValue.TIMESTAMP,
+      players: {
+        p1:{uid:uid,name:myName},
+        p2:null
+      },
+      scores:{p1:0,p2:0},
+      game:"xo",
+      state:{
+        xo:{board:["","","","","","","","",""],turn:"p1",done:false},
+        rps:{choices:{p1:"",p2:""},done:false,result:""},
+        connect:{board:Array(42).fill(""),turn:"p1",done:false},
+        number:{secret:Math.floor(10+Math.random()*90),attempts:{p1:0,p2:0},done:false},
+        word:{secret:"مدرسة",attempts:{p1:0,p2:0},done:false}
+      },
+      question:null
+    };
+
+    await ref.set(initial);
+    roomId = code;
+    mySlot = "p1";
+    openRoom();
+  }catch(e){
+    setStatus("خطأ: " + e.message);
+  }
 }
 
 async function joinRoom(){
- try{
-  const name=$("name").value.trim();
-  const code=$("roomCode").value.trim().toUpperCase();
-  if(!name||!code)return alert("اكتب اسمك ورمز الغرفة");
-  await ensureLogin();
+  try{
+    setStatus("جاري الانضمام...");
+    await getUser();
+    myName = $("myName").value.trim() || "اللاعب الثاني";
+    const code = $("joinCode").value.trim().toUpperCase();
+    if(!code) throw new Error("اكتب رمز الغرفة.");
 
-  const ref=db.ref("rooms/"+code);
-  const result=await ref.transaction(data=>{
-   if(!data||!Array.isArray(data.players))return;
-   if(data.players[0]?.id===uid||data.players[1]?.id===uid)return data;
-   if(data.players[1]===null)
-    data.players[1]={id:uid,name:name};
-   else return;
-   return data;
-  });
+    const ref = db.ref("rooms/" + code);
+    const result = await ref.transaction(data=>{
+      if(!data || !data.players) return;
+      if(data.players.p1 && data.players.p1.uid === uid) return data;
+      if(data.players.p2 && data.players.p2.uid !== uid) return;
+      data.players.p2 = {uid:uid,name:myName};
+      return data;
+    });
 
-  if(!result.committed)return alert("الغرفة غير موجودة أو ممتلئة");
-
-  room=code;
-  const ps=result.snapshot.val().players;
-  playerIndex=ps[0].id===uid?0:1;
-  listenRoom();
- }catch(e){setMsg("خطأ: "+e.message)}
-}
-
-function listenRoom(){
- if(roomListener)db.ref("rooms/"+room).off("value",roomListener);
- roomListener=snap=>{
-  roomData=snap.val();
-  if(!roomData)return;
-  render();
- };
- db.ref("rooms/"+room).on("value",roomListener);
- listenChat();
-}
-
-function listenChat(){
- if(chatListener)db.ref("rooms/"+room+"/chat").off("child_added",chatListener);
- chatListener=snap=>{
-  const m=snap.val();
-  const div=document.createElement("div");
-  div.className="chatmsg "+(m.uid===uid?"mine":"");
-  div.innerHTML=
-   `<div class="chatname">${escapeHTML(m.name)}</div>`+
-   `<div>${escapeHTML(m.text)}</div>`;
-  $("chatbox").appendChild(div);
-  $("chatbox").scrollTop=$("chatbox").scrollHeight;
- };
- db.ref("rooms/"+room+"/chat").limitToLast(50).on("child_added",chatListener);
-}
-
-async function sendChat(){
- const text=$("chatInput").value.trim();
- if(!text)return;
- if(!roomData?.players?.[1])return alert("انتظر دخول صديقك");
- $("chatInput").value="";
- await db.ref("rooms/"+room+"/chat").push({
-  uid:uid,
-  name:roomData.players[playerIndex].name,
-  text:text,
-  time:Date.now()
- });
-}
-
-function copyCode(){
- if(navigator.clipboard?.writeText){
-  navigator.clipboard.writeText(room).then(()=>alert("تم نسخ الرمز"));
- }else{
-  prompt("انسخ رمز الغرفة:",room);
- }
-}
-
-function render(){
- $("codeDisplay").textContent=room;
- $("players").innerHTML=roomData.players.map(p=>
-  `<div>👤 ${p?escapeHTML(p.name):"في انتظار صديقك..."}</div>`
- ).join("");
-
- $("roomStatus").textContent=roomData.players[1]?
-  "🎉 اللاعبان موجودان، يمكن بدء اللعب!":
-  "أرسل الرمز إلى صديقك وانتظر دخوله";
-
- const g=roomData.game;
- if(!g){show("lobby");return}
-
- if(g.status==="question"){
-  if(g.winner===playerIndex){
-   show("questionArea");
-   $("winnerText").textContent="أنت فزت على "+roomData.players[other(playerIndex)].name;
-  }else{
-   show("answerArea");
-   $("questionText").textContent=g.question||"الفائز يكتب سؤاله...";
+    if(!result.committed) throw new Error("الغرفة غير موجودة أو ممتلئة.");
+    roomId = code;
+    mySlot = result.snapshot.val().players.p1.uid === uid ? "p1" : "p2";
+    openRoom();
+  }catch(e){
+    setStatus("خطأ: " + e.message);
   }
-  return;
- }
-
- if(g.status==="result"||g.status==="draw"){
-  show("resultArea");
-  $("resultTitle").textContent=g.status==="draw"?"🤝 تعادل!":"🎉 انتهت الجولة!";
-  $("answerText").textContent=g.answer?
-   "الإجابة: "+g.answer:
-   (g.status==="draw"?"لا يوجد فائز في هذه الجولة.":"أحسنتم!");
-  $("score").textContent=
-   roomData.players[0].name+": "+roomData.scores[0]+" ⭐ | "+
-   roomData.players[1].name+": "+roomData.scores[1]+" ⭐";
-  return;
- }
-
- show("gameArea");
- $("gameTitle").textContent=titles[g.type]||"اللعبة";
- $("gamePlayers").innerHTML=roomData.players.map((p,i)=>
-  `<div>${i===0?"❌":"⭕"} ${escapeHTML(p.name)}</div>`
- ).join("");
- drawGame(g);
 }
 
-function initialGame(type){
- const g={
-  type:type,status:"playing",turn:0,
-  moves:0,winner:null
- };
- if(type==="xo")g.board=Array(9).fill("");
- if(type==="c4")g.board=Array(42).fill("");
- if(type==="rps")g.picks=[null,null];
- if(type==="number"){
-  g.target=Math.floor(Math.random()*20)+1;
-  g.guesses=[];
- }
- if(type==="word"){
-  g.word=words[Math.floor(Math.random()*words.length)];
-  g.guessed=[];
- }
- return g;
-}
+function openRoom(){
+  $("login").classList.add("hidden");
+  $("room").classList.remove("hidden");
+  $("roomCode").textContent = roomId;
+  roomRef = db.ref("rooms/" + roomId);
 
-async function startGame(type){
- if(!roomData.players[1])return alert("انتظر دخول صديقك");
- if(roomData.game&&
-  !["result","draw"].includes(roomData.game.status))
-  return alert("أنهوا الجولة الحالية أولاً");
- await db.ref("rooms/"+room+"/game").set(initialGame(type));
-}
-
-async function updateGame(fn){
- const ref=db.ref("rooms/"+room);
- await ref.transaction(data=>{
-  if(!data||!data.game||data.players[playerIndex]?.id!==uid)return;
-  fn(data);
-  return data;
- });
-}
-
-function drawGame(g){
- const board=$("board");
- board.innerHTML="";
- $("gameMessage").textContent=g.lastHint||"";
- $("turnInfo").textContent=g.turn===playerIndex?
-  "🎯 دورك الآن":"⏳ دور "+roomData.players[g.turn].name;
-
- if(g.type==="xo"){
-  board.className="board";
-  g.board.forEach((v,i)=>{
-   const d=document.createElement("div");
-   d.className="cell";
-   d.textContent=v||" ";
-   d.onclick=()=>moveXO(i);
-   board.appendChild(d);
-  });
- }
- if(g.type==="c4"){
-  board.className="c4";
-  g.board.forEach((v,i)=>{
-   const d=document.createElement("div");
-   d.style.background=v==="R"?"#ff5252":
-    v==="Y"?"#ffcf36":"#121b39";
-   d.onclick=()=>moveC4(i%7);
-   board.appendChild(d);
-  });
- }
- if(g.type==="rps"){
-  board.className="";
-  ["✊","✋","✌️"].forEach(v=>{
-   const b=document.createElement("button");
-   b.className="big";
-   b.textContent=v;
-   b.disabled=!!g.picks[playerIndex]||g.turn!==playerIndex;
-   b.onclick=()=>pickRPS(v);
-   board.appendChild(b);
-  });
-  $("gameMessage").textContent=g.picks[playerIndex]?
-   "اخترت حركتك، انتظر صديقك":
-   "اختر حركتك دون أن ترى اختيار صديقك";
- }
- if(g.type==="number"){
-  board.className="";
-  board.innerHTML=`
-   <p class="info">خمن رقماً بين 1 و20</p>
-   <input id="guessNumber" type="number" min="1" max="20"
-    placeholder="اكتب تخمينك">
-   <button onclick="guessNumber()" ${g.turn!==playerIndex?"disabled":""}>
-    تأكيد التخمين
-   </button>`;
-  $("gameMessage").textContent=g.lastHint||"لكل لاعب محاولة بالتناوب";
- }
- if(g.type==="word"){
-  board.className="";
-  const shown=[...g.word].map(c=>
-   g.guessed.includes(c)?"●":"_"
-  ).join(" ");
-  board.innerHTML=`
-   <div class="big">${shown}</div>
-   <input id="letter" maxlength="1" placeholder="اكتب حرفاً">
-   <button onclick="guessLetter()" ${g.turn!==playerIndex?"disabled":""}>
-    اختر الحرف
-   </button>`;
-  $("gameMessage").textContent="اكتشف الكلمة بالحروف";
- }
-}
-
-function finish(d,winner){
- d.game.winner=winner;
- d.game.status="question";
- d.game.lastHint="";
- d.scores[winner]=(d.scores[winner]||0)+1;
-}
-
-function drawResult(d){
- d.game.status="draw";
- d.game.lastHint="";
-}
-
-async function moveXO(i){
- await updateGame(d=>{
-  const g=d.game;
-  if(g.type!=="xo"||g.status!=="playing"||
-   g.turn!==playerIndex||g.board[i])return;
-  g.board[i]=playerIndex===0?"X":"O";
-  g.moves++;
-  const b=g.board;
-  const lines=[
-   [0,1,2],[3,4,5],[6,7,8],
-   [0,3,6],[1,4,7],[2,5,8],
-   [0,4,8],[2,4,6]
-  ];
-  if(lines.some(l=>b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])){
-   finish(d,playerIndex);return;
-  }
-  if(g.moves===9){drawResult(d);return}
-  g.turn=other(playerIndex);
- });
-}
-
-async function pickRPS(v){
- await updateGame(d=>{
-  const g=d.game;
-  if(g.type!=="rps"||g.status!=="playing"||g.picks[playerIndex])return;
-  g.picks[playerIndex]=v;
-  if(g.picks.every(Boolean)){
-   const a=g.picks[0],b=g.picks[1];
-   if(a===b){
-    g.picks=[null,null];
-    g.lastHint="تعادل! اختارا مرة أخرى.";
-    return;
-   }
-   const wins={"✊":"✌️","✋":"✊","✌️":"✋"};
-   finish(d,wins[a]===b?0:1);
-  }
- });
-}
-
-async function moveC4(col){
- await updateGame(d=>{
-  const g=d.game;
-  if(g.type!=="c4"||g.status!=="playing"||g.turn!==playerIndex)return;
-  let row=-1;
-  for(let r=5;r>=0;r--){
-   if(!g.board[r*7+col]){row=r;break}
-  }
-  if(row<0)return;
-  g.board[row*7+col]=playerIndex===0?"R":"Y";
-  g.moves++;
-  const b=g.board;
-  let won=false;
-  for(let r=0;r<6;r++){
-   for(let c=0;c<7;c++){
-    const v=b[r*7+c];
-    if(!v)continue;
-    for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
-     let ok=true;
-     for(let k=1;k<4;k++){
-      const rr=r+dr*k,cc=c+dc*k;
-      if(rr<0||rr>=6||cc<0||cc>=7||b[rr*7+cc]!==v)ok=false;
-     }
-     if(ok)won=true;
+  if(stopRoomListener) stopRoomListener();
+  const roomCallback = snap=>{
+    if(!snap.exists()){
+      alert("الغرفة لم تعد موجودة.");
+      leaveRoom();
+      return;
     }
-   }
+    roomData = snap.val();
+    if(!roomData.players[mySlot] || roomData.players[mySlot].uid !== uid){
+      alert("لم تعد عضواً في هذه الغرفة.");
+      leaveRoom();
+      return;
+    }
+    renderRoom();
+  };
+  roomRef.on("value",roomCallback);
+  stopRoomListener = ()=>roomRef.off("value",roomCallback);
+
+  const chatRef = roomRef.child("messages").limitToLast(50);
+  const chatCallback = snap=>{
+    const messages = [];
+    snap.forEach(child=>messages.push(child.val()));
+    $("chat").innerHTML = messages.map(m=>
+      `<div class="msg"><b>${escapeHTML(m.name)}</b>: ${escapeHTML(m.text)}</div>`
+    ).join("");
+    $("chat").scrollTop = $("chat").scrollHeight;
+  };
+  chatRef.on("value",chatCallback);
+  stopChatListener = ()=>chatRef.off("value",chatCallback);
+}
+
+function escapeHTML(s){
+  return String(s ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function renderRoom(){
+  const p = roomData.players;
+  $("players").textContent =
+    (p.p1?.name || "اللاعب الأول") + " مقابل " +
+    (p.p2?.name || "في انتظار صديقك...");
+
+  $("scores").textContent =
+    `${p.p1.name}: ${roomData.scores.p1} نقطة | ` +
+    `${p.p2?.name || "صديقك"}: ${roomData.scores.p2} نقطة`;
+
+  $("gameSelect").value = roomData.game || "xo";
+  renderGame();
+  renderQuestion();
+}
+
+async function changeGame(){
+  if(!roomData) return;
+  await roomRef.update({game:$("gameSelect").value});
+}
+
+function playerName(slot){
+  return roomData.players[slot]?.name || slot;
+}
+
+function renderGame(){
+  const g = roomData.game;
+  const s = roomData.state[g];
+  let html = "";
+
+  if(!roomData.players.p2){
+    $("gameArea").innerHTML = "⏳ أرسل الرمز إلى صديقك وانتظر انضمامه.";
+    return;
   }
-  if(won){finish(d,playerIndex);return}
-  if(g.moves===42){drawResult(d);return}
-  g.turn=other(playerIndex);
- });
+
+  if(g==="xo"){
+    html = `<p>الدور: ${escapeHTML(playerName(s.turn))}</p>
+    <div class="board">` + s.board.map((v,i)=>
+      `<button class="cell" onclick="playXO(${i})">${v || " "}</button>`
+    ).join("") + `</div>
+    <p>${s.done ? "انتهت الجولة." : "اختر مربعاً للعب."}</p>
+    <button onclick="resetGame('xo')">إعادة اللعب</button>`;
+  }
+
+  if(g==="rps"){
+    html = `<p>اختر: حجرة أو ورقة أو مقص</p>
+    <p>اختيارك: ${s.choices[mySlot] || "لم تختر بعد"}</p>
+    <p>اختيار صديقك: ${s.choices[otherSlot()] ? "تم الاختيار" : "ينتظر الاختيار"}</p>
+    <button onclick="playRPS('حجرة')">✊ حجرة</button>
+    <button onclick="playRPS('ورقة')">✋ ورقة</button>
+    <button onclick="playRPS('مقص')">✌️ مقص</button>
+    <p>${escapeHTML(s.result || "بانتظار اختيار اللاعبين")}</p>
+    <button onclick="resetGame('rps')">جولة جديدة</button>`;
+  }
+
+  if(g==="connect"){
+    html = `<p>الدور: ${escapeHTML(playerName(s.turn))}</p>
+    <div id="connectBoard">`+Array.from({length:7},(_,c)=>
+      `<button class="secondary" onclick="dropDisc(${c})">↓</button>`
+    ).join("")+
+    s.board.map((v,i)=>`<button class="dot ${v}" onclick="dropDisc(${i%7})"></button>`).join("")+
+    `</div><p>${s.done ? "انتهت الجولة." : "اختر عموداً لإسقاط القطعة."}</p>
+    <button onclick="resetGame('connect')">إعادة اللعب</button>`;
+  }
+
+  if(g==="number"){
+    html = `<p>خمّن الرقم السري بين 10 و99.</p>
+    <input id="numberGuess" type="number" min="10" max="99" placeholder="اكتب تخمينك">
+    <button onclick="guessNumber()">تحقق</button>
+    <p>عدد محاولاتك: ${s.attempts[mySlot] || 0}</p>
+    <button onclick="resetGame('number')">رقم جديد</button>`;
+  }
+
+  if(g==="word"){
+    html = `<p>خمّن الكلمة السرية. تلميح: مكان نتعلم فيه.</p>
+    <input id="wordGuess" maxlength="30" placeholder="اكتب الكلمة">
+    <button onclick="guessWord()">تحقق</button>
+    <p>عدد محاولاتك: ${s.attempts[mySlot] || 0}</p>
+    <button onclick="resetGame('word')">كلمة جديدة</button>`;
+  }
+
+  $("gameArea").innerHTML = html;
+}
+
+function otherSlot(){return mySlot==="p1"?"p2":"p1"}
+
+async function playXO(i){
+  const s = roomData.state.xo;
+  if(s.done || s.turn!==mySlot || s.board[i]) return;
+  const b = [...s.board];
+  b[i] = mySlot==="p1"?"X":"O";
+  const win = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
+    .some(line=>line.every(n=>b[n]===b[line[0]] && b[n]));
+  const draw = !win && b.every(Boolean);
+  await roomRef.child("state/xo").update({
+    board:b,turn:otherSlot(),done:win||draw
+  });
+  if(win) await award(mySlot,"فاز في XO");
+}
+
+async function playRPS(choice){
+  const s = roomData.state.rps;
+  if(s.done || s.choices[mySlot]) return;
+  const choices = {...s.choices,[mySlot]:choice};
+  let result = "";
+  let winner = "";
+  if(choices.p1 && choices.p2){
+    if(choices.p1===choices.p2) result="تعادل! جربا مرة أخرى.";
+    else{
+      const wins={حجرة:"مقص",مقص:"ورقة",ورقة:"حجرة"};
+      winner = wins[choices.p1]===choices.p2?"p1":"p2";
+      result = playerName(winner)+" فاز بالجولة!";
+    }
+    await roomRef.child("state/rps").update({choices,done:true,result});
+    if(winner) await award(winner,"فاز في حجرة ورقة مقص");
+  }else{
+    await roomRef.child("state/rps/choices").set(choices);
+  }
+}
+
+async function dropDisc(col){
+  const s = roomData.state.connect;
+  if(s.done || s.turn!==mySlot) return;
+  const b = [...s.board];
+  let index = -1;
+  for(let row=5;row>=0;row--){
+    const i=row*7+col;
+    if(!b[i]){index=i;break;}
+  }
+  if(index<0) return;
+  b[index]=mySlot==="p1"?"red":"yellow";
+  const row=Math.floor(index/7);
+  const colNow=index%7;
+  const color=b[index];
+  let won=false;
+  for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
+    let count=1;
+    for(const sign of [-1,1]){
+      let r=row+dr*sign,c=colNow+dc*sign;
+      while(r>=0&&r<6&&c>=0&&c<7&&b[r*7+c]===color){
+        count++;r+=dr*sign;c+=dc*sign;
+      }
+    }
+    if(count>=4) won=true;
+  }
+  const draw=!won&&b.every(Boolean);
+  await roomRef.child("state/connect").update({
+    board:b,turn:otherSlot(),done:won||draw
+  });
+  if(won) await award(mySlot,"فاز في Connect 4");
 }
 
 async function guessNumber(){
- const v=Number($("guessNumber").value);
- if(!Number.isInteger(v)||v<1||v>20)
-  return alert("اكتب رقماً من 1 إلى 20");
- await updateGame(d=>{
-  const g=d.game;
-  if(g.type!=="number"||g.status!=="playing"||g.turn!==playerIndex)return;
-  g.guesses.push({player:playerIndex,value:v});
-  if(v===g.target){finish(d,playerIndex);return}
-  g.lastHint=v<g.target?"🔼 الرقم أكبر":"🔽 الرقم أصغر";
-  g.turn=other(playerIndex);
- });
+  const value=Number($("numberGuess").value);
+  if(!Number.isInteger(value)||value<10||value>99) return alert("أدخل رقماً بين 10 و99.");
+  const s=roomData.state.number;
+  if(s.done) return;
+  const attempts={...s.attempts,[mySlot]:(s.attempts[mySlot]||0)+1};
+  await roomRef.child("state/number/attempts").set(attempts);
+  if(value===s.secret){
+    await roomRef.child("state/number/done").set(true);
+    await award(mySlot,"خمّن الرقم الصحيح");
+  }else alert(value<s.secret?"الرقم أكبر!":"الرقم أصغر!");
 }
 
-async function guessLetter(){
- const v=$("letter").value.trim();
- if(!v)return;
- await updateGame(d=>{
-  const g=d.game;
-  if(g.type!=="word"||g.status!=="playing"||g.turn!==playerIndex)return;
-  if(!g.guessed.includes(v))g.guessed.push(v);
-  if([...g.word].every(c=>g.guessed.includes(c))){
-   finish(d,playerIndex);return;
+async function guessWord(){
+  const value=$("wordGuess").value.trim();
+  if(!value) return;
+  const s=roomData.state.word;
+  if(s.done) return;
+  const attempts={...s.attempts,[mySlot]:(s.attempts[mySlot]||0)+1};
+  await roomRef.child("state/word/attempts").set(attempts);
+  if(value===s.secret){
+    await roomRef.child("state/word/done").set(true);
+    await award(mySlot,"خمّن الكلمة الصحيحة");
+  }else alert("ليست الكلمة الصحيحة، حاول مرة أخرى!");
+}
+
+async function award(slot,reason){
+  const snap=await roomRef.child("scores/"+slot).once("value");
+  await roomRef.child("scores/"+slot).set((snap.val()||0)+1);
+  await roomRef.child("lastWinner").set({slot,reason,at:Date.now()});
+}
+
+async function resetGame(game){
+  if(mySlot!=="p1") return alert("اللاعب الأول هو من يبدأ جولة جديدة.");
+  const states={
+    xo:{board:Array(9).fill(""),turn:"p1",done:false},
+    rps:{choices:{p1:"",p2:""},done:false,result:""},
+    connect:{board:Array(42).fill(""),turn:"p1",done:false},
+    number:{secret:Math.floor(10+Math.random()*90),attempts:{p1:0,p2:0},done:false},
+    word:{secret:["مدرسة","حديقة","كتاب","قمر","وردة"][Math.floor(Math.random()*5)],attempts:{p1:0,p2:0},done:false}
+  };
+  await roomRef.child("state/"+game).set(states[game]);
+}
+
+function renderQuestion(){
+  const q=roomData.question;
+  if(!q){
+    $("questionArea").innerHTML="لا يوجد سؤال حالياً.";
+    return;
   }
-  g.turn=other(playerIndex);
- });
+  $("questionArea").innerHTML=
+    `<p><b>${escapeHTML(playerName(q.from))}</b>: ${escapeHTML(q.text)}</p>`+
+    (q.answer?`<p>الإجابة: ${escapeHTML(q.answer)}</p>`:
+    `<input id="answerInput" placeholder="اكتب إجابتك">`+
+    `<button onclick="answerQuestion()">إرسال الإجابة</button>`);
 }
 
-async function sendQuestion(){
- const q=$("questionInput").value.trim();
- if(!q)return alert("اكتب السؤال أولاً");
- await updateGame(d=>{
-  if(d.game.status==="question"&&d.game.winner===playerIndex){
-   d.game.question=q;
+async function askQuestion(){
+  const text=$("questionInput").value.trim();
+  if(!text) return;
+  await roomRef.child("question").set({from:mySlot,text,answer:""});
+}
+
+async function answerQuestion(){
+  const answer=$("answerInput").value.trim();
+  if(!answer) return;
+  await roomRef.child("question/answer").set(answer);
+}
+
+async function sendMessage(){
+  const text=$("chatInput").value.trim();
+  if(!text) return;
+  $("chatInput").value="";
+  await roomRef.child("messages").push({
+    name:myName,text,uid,at:firebase.database.ServerValue.TIMESTAMP
+  });
+}
+
+function copyCode(){
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(roomId).then(()=>alert("تم نسخ الرمز!"))
+      .catch(()=>alert("رمز الغرفة: "+roomId));
+  }else alert("رمز الغرفة: "+roomId);
+}
+
+function leaveRoom(){
+  if(stopRoomListener) stopRoomListener();
+  if(stopChatListener) stopChatListener();
+  roomId=null;
+  roomData=null;
+  $("room").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  setStatus("خرجت من الغرفة.");
+}
+
+// إظهار سؤال للفائز بعد انتهاء الجولة
+const originalRenderRoom = renderRoom;
+renderRoom = function(){
+  originalRenderRoom();
+  const w=roomData.lastWinner;
+  const q=roomData.question;
+  if(w && w.slot===mySlot && (!q || q.from!==mySlot)){
+    $("questionArea").innerHTML=
+      `<p>🏆 فزت! اكتب سؤالاً لصديقك:</p>`+
+      `<input id="questionInput" maxlength="200" placeholder="اكتب سؤالك هنا">`+
+      `<button onclick="askQuestion()">إرسال السؤال</button>`;
   }
- });
- $("questionInput").value="";
-}
+};
 
-async function sendAnswer(){
- const a=$("answerInput").value.trim();
- if(!a)return alert("اكتب الإجابة أولاً");
- await updateGame(d=>{
-  if(d.game.status==="question"&&d.game.winner!==playerIndex){
-   d.game.answer=a;
-   d.game.status="result";
+window.addEventListener("load",async()=>{
+  try{
+    if(!checkConfig()){
+      setStatus("أدخل بيانات Firebase في الكود أولاً.");
+      return;
+    }
+    await readyFirebase();
+    setStatus("✅ الاتصال جاهز. أنشئ غرفة أو انضم إلى صديقك.");
+  }catch(e){
+    setStatus("تعذر الاتصال: "+e.message);
   }
- });
- $("answerInput").value="";
-}
-
-async function newRound(){
- if(!confirm("هل تريد بدء جولة جديدة؟"))return;
- await db.ref("rooms/"+room+"/game").set(null);
-}
-
-function backLobby(){
- show("lobby");
-}
-
+});
 </script>
 </body>
-</html>
+ </html>
+ 
